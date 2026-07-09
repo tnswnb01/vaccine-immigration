@@ -1,0 +1,129 @@
+// SPDX-License-Identifier: KU
+pragma solidity ^0.8.10;
+
+import './CountryFactory.sol';
+
+contract CountryPermission is CountryFactory {
+
+    event MintPermission(uint256 id, uint256 countryId, uint256 vaccineId, uint256 createdAt);
+    event UpdatePermission(uint256 id, uint256 countryId, uint256 vaccineId, uint256 updatedAt);
+    event BurnPermission(uint256 id, uint256 countryId, uint256 vaccineId, uint256 deletedAt);
+
+    struct Permission {
+        uint256 id;
+        uint256 countryId;
+        uint256 vaccineId;
+        uint256 createdAt;
+        uint256 updatedAt;
+        bool isDeleted;
+    }
+
+    Permission[] public _permissions;
+    mapping(uint256 => Permission[]) public _permissionCount;
+    mapping(string => Permission[]) public _permissionCodeCount;
+
+    uint256 private nextId = 0;
+    
+    constructor() {}
+
+    function mintPermission(uint256 countryId, uint256 vaccineId) public onlyOwner {
+        Permission memory permission = Permission(nextId, countryId, vaccineId, block.timestamp, block.timestamp, false);
+        _permissions.push(permission);
+        _permissionCount[countryId].push(permission);
+
+        Country memory country = getCountry(countryId);
+        _permissionCodeCount[country.code].push(permission);
+
+        nextId++;
+
+        emit MintPermission(permission.id, permission.countryId, permission.vaccineId, permission.createdAt);
+    }
+
+    function updatePermission(uint256 id, uint256 countryId, uint256 vaccineId) public onlyOwner {
+        Permission storage permission = _permissions[id];
+        permission.countryId = countryId;
+        permission.vaccineId = vaccineId;
+        permission.updatedAt = block.timestamp;
+
+        emit UpdatePermission(permission.id, permission.countryId, permission.vaccineId, permission.updatedAt);
+    }
+
+    function burnPermission(uint256 id) public onlyOwner {
+        Permission storage permission = _permissions[id];
+        permission.updatedAt = block.timestamp;
+        permission.isDeleted = true;
+
+        emit BurnPermission(permission.id, permission.countryId, permission.vaccineId, permission.updatedAt);
+    }
+
+    function getPermission(uint256 id) public virtual view returns (Permission memory) {
+        Permission storage permission = _permissions[id];
+        return permission;
+    }
+
+    function getPermissionAll(uint page, uint size) public virtual view returns (Permission[] memory) {
+        if(size > _permissions.length) {
+            size = _permissions.length;
+        }
+
+        Permission[] memory result = new Permission[](size);
+
+        for(uint i = size * page - size; i < size * page; i++ ) {
+            result[i] = _permissions[i];
+        }
+
+        return result;
+    }
+
+    function getPermissionByCountryId(uint page, uint size, uint256 countryId) public view returns (Permission[] memory) {
+        if(size > _permissionCount[countryId].length) {
+            size = _permissionCount[countryId].length;
+        }
+
+        Permission[] memory result = new Permission[](size);
+
+        for(uint i = size * page - size; i < size * page; i++ ) {
+            result[i] = _permissionCount[countryId][i];
+        }
+
+        return result;
+    }
+
+    function getPermissionByCountryCode(string memory countryCode) public view returns (Permission[] memory) {
+        Permission[] memory cRes = _permissionCodeCount[countryCode];
+
+        // uint256 pCount = 0;
+        // for (uint256 i=0; i < _permissions.length; i++) {
+        //     if(_permissions[i].countryId == cRes.id) {
+        //         pCount++;
+        //     }
+        // }
+
+        // Permission[] memory pRes = new Permission[](pCount);
+        // for (uint256 i=0; i < _permissions.length; i++) {
+        //     if(_permissions[i].countryId == cRes.id) {
+        //         pRes[i] = _permissions[i];
+        //     }
+        // }
+
+        return cRes;
+    }
+
+    function checkPermissionByVaccineId(string memory countryCode, uint256 vaccineId) public view returns (bool) {
+        uint256 size = _permissionCodeCount[countryCode].length;
+        bool valid = false;
+        uint256 count = 0;
+        
+        for(uint256 i = 0; i < size; i++ ) {
+            if(_permissionCodeCount[countryCode][i].vaccineId == vaccineId) {
+                count++;
+            }
+        }
+
+        if(count > 0) {
+            valid = true;
+        }
+
+        return valid;
+    }
+}

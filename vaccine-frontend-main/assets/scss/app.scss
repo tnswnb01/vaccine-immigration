@@ -1,0 +1,19 @@
+@import './color.scss';
+
+@import './systembar.scss';
+@import './navbar.scss';
+@import './footer.scss';
+@import './modal.scss';
+@import './cover.scss';
+@import './paginator.scss';
+@import './page.scss';
+@import './button.scss';
+
+body, .v-application {
+    font-family: 'Roboto', sans-serif !important;
+    font-size: 15px !important;
+
+    main {
+        padding: 173px 0px 0px !important;
+    }
+}

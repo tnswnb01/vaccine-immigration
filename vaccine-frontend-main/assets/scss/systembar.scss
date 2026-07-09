@@ -1,0 +1,12 @@
+.systembar {
+    color: white !important;
+    font-size: 13px !important;
+
+    a {
+        color: $systembar_active !important;
+        text-decoration: none;
+        :hover {
+            color: white !important;
+        }
+    }
+}

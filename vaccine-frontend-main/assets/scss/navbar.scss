@@ -1,0 +1,32 @@
+.navbar {
+    min-height: 110px;
+    box-shadow: 0px 1px 1px -1px rgb(0 0 0 / 10%), 0px 1px 1px 0px rgb(0 0 0 / 10%), 0px 1px 1px 0px rgb(0 0 0 / 10%) !important;
+    .v-toolbar__content {
+        min-height: 110px;
+
+        .v-tabs, .v-tabs-bar {
+            min-height: 110px;
+            .v-tab {
+                color: $navlink !important;
+                font-size: 15px;
+                font-weight: 700;
+                text-transform: none;
+                word-spacing:  normal;
+                letter-spacing: normal;
+            }
+            .v-tab--active {
+                color: $primary !important;
+            }
+
+            .v-tabs-slider-wrapper {
+                height: 4px !important;
+            }
+
+            .search-menu {
+                display: flex;
+                min-height: 110px;
+                align-items : center;
+            }
+        }
+    }
+}
